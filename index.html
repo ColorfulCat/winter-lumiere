@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#060e21">
+    <meta name="description" content="在雪山湖畔点亮一棵星光圣诞树，轻触夜空绽放烟花。">
+    <title>冬夜星树 · Winter Lumière</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./sky.js" defer></script>
+    <script src="./snow.js" defer></script>
+    <script src="./fireworks.js" defer></script>
+    <script src="./scene.js" defer></script>
+    <script src="./controls.js" defer></script>
+  </head>
+  <body>
+    <main class="installation" aria-label="冬夜星树">
+      <picture class="landscape" aria-hidden="true">
+        <source media="(max-aspect-ratio: 4/5)" srcset="./assets/alpine-lake-portrait.webp">
+        <img src="./assets/alpine-lake.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+      <canvas id="scene" aria-hidden="true"></canvas>
+
+      <button class="fullscreen-button icon-button" id="fullscreen" type="button" aria-label="进入全屏" aria-pressed="false" title="进入全屏">
+        <svg class="fullscreen-enter" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 4.75H4.75V9M15 4.75h4.25V9M19.25 15v4.25H15m-6 0H4.75V15" />
+        </svg>
+        <svg class="fullscreen-exit" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.75 9H9V4.75M19.25 9H15V4.75M15 19.25V15h4.25M9 19.25V15H4.75" />
+        </svg>
+      </button>
+
+      <div class="control-dock">
+        <div class="control-deck" role="group" aria-label="圣诞树动效">
+          <div class="effect-disclosure-group">
+            <button class="effect-disclosure icon-button" id="show-themes" type="button" aria-label="主题" title="主题" aria-controls="theme-picker" aria-expanded="false">
+              <span class="theme-swatch current-swatch" aria-hidden="true"></span>
+            </button>
+            <div class="effect-picker theme-picker" id="theme-picker" role="group" aria-label="主题配色" hidden>
+              <button class="shot-button theme-choice" type="button" data-theme-choice="ice" aria-pressed="false">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <span>冰蓝</span>
+              </button>
+              <button class="shot-button theme-choice" type="button" data-theme-choice="gold" aria-pressed="true">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <span>暖金</span>
+              </button>
+              <button class="shot-button theme-choice" type="button" data-theme-choice="violet" aria-pressed="false">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <span>星紫</span>
+              </button>
+              <button class="shot-button theme-choice" type="button" data-theme-choice="red" aria-pressed="false">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <span>绯红</span>
+              </button>
+              <button class="shot-button theme-choice" type="button" data-theme-choice="green" aria-pressed="false">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <span>松绿</span>
+              </button>
+            </div>
+          </div>
+          <span class="control-divider" aria-hidden="true"></span>
+          <button class="effect-toggle icon-button" type="button" data-effect="snow" aria-label="飘雪" title="飘雪" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5v17M4.64 7.75l14.72 8.5m0-8.5L4.64 16.25M9.8 5.8 12 8l2.2-2.2m-4.4 12.4L12 16l2.2 2.2M5.22 10.84l3-.8-.8-3m9.16 9.92-.8-3 3-.8m-11.36 3.8.8-3-3-.8m13.56-2.32-3-.8.8-3" />
+            </svg>
+          </button>
+          <button class="effect-toggle icon-button" type="button" data-effect="orbit" aria-label="环绕" title="环绕" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <ellipse cx="12" cy="12" rx="8.75" ry="4.15" transform="rotate(-32 12 12)" />
+              <circle cx="12" cy="12" r="1.4" />
+              <circle cx="18.2" cy="7.4" r="1.35" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button class="effect-toggle icon-button" type="button" data-effect="glow" aria-label="流光" title="流光" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 17.5c3.2 0 4.4-6.5 7.4-6.5 2 0 2.2 2.3 4.4 2.3 1.8 0 2.8-1.7 4.2-4.6" />
+              <path d="M17.5 4.8v3.4m-1.7-1.7h3.4M5.2 9.2h.01" />
+            </svg>
+          </button>
+          <div class="effect-disclosure-group">
+            <button class="effect-disclosure icon-button" id="show-effects" type="button" aria-label="动效" title="动效" aria-controls="effect-picker" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 6.2c.55 3.33 2.47 5.25 5.8 5.8-3.33.55-5.25 2.47-5.8 5.8-.55-3.33-2.47-5.25-5.8-5.8 3.33-.55 5.25-2.47 5.8-5.8Z" />
+                <path d="M18.5 4.5v4m-2-2h4M6 17v4m-2-2h4" />
+              </svg>
+            </button>
+            <div class="effect-picker" id="effect-picker" role="group" aria-label="动效选项" hidden>
+              <button class="shot-button" type="button" data-shot="gather">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 6.2c.55 3.33 2.47 5.25 5.8 5.8-3.33.55-5.25 2.47-5.8 5.8-.55-3.33-2.47-5.25-5.8-5.8 3.33-.55 5.25-2.47 5.8-5.8Z" />
+                  <path d="M5.1 5.1h.01m13.78 0h.01M5.1 18.9h.01m13.78 0h.01" stroke-width="2.25" />
+                </svg>
+                <span>聚合</span>
+              </button>
+              <button class="shot-button" type="button" data-shot="burst">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3.75v4.5m0 7.5v4.5M3.75 12h4.5m7.5 0h4.5M6.15 6.15l2.4 2.4m6.9 6.9 2.4 2.4m0-11.7-2.4 2.4m-6.9 6.9-2.4 2.4" />
+                  <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
+                </svg>
+                <span>绽放</span>
+              </button>
+              <button class="shot-button" type="button" data-shot="celebration">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10 3.8v2.4m0 6.1v2.4M4.55 9.25h2.4m6.1 0h2.4M6.15 5.4l1.7 1.7m4.3 4.3 1.7 1.7m0-7.7-1.7 1.7m-4.3 4.3-1.7 1.7M18 13.55v6.1m-3-3h6M7 20.2l2.7-2.7" />
+                  <circle cx="10" cy="9.25" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span>圣诞烟花</span>
+              </button>
+              <button class="shot-button" type="button" data-shot="flythrough">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="4" y="6" width="16" height="12" rx="1" />
+                  <rect x="9.5" y="10" width="5" height="4" rx=".5" />
+                  <path d="m4.4 6.4 5.2 3.7m4.8 0 5.2-3.7m-15.2 11.2 5.2-3.7m4.8 0 5.2 3.7" />
+                </svg>
+                <span>第一视角</span>
+              </button>
+              <span class="effect-picker-divider" aria-hidden="true"></span>
+              <button class="shot-button effect-switch" type="button" data-effect="fairy" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 12C9.8 8.7 6.5 5 4.4 6.8 2.5 8.5 4.7 12.6 8.1 13c-2 1-2.8 3.8-1 4.9 1.5.9 3.5-.4 4.9-3.8" />
+                  <path d="M12 12c2.2-3.3 5.5-7 7.6-5.2 1.9 1.7-.3 5.8-3.7 6.2 2 1 2.8 3.8 1 4.9-1.5.9-3.5-.4-4.9-3.8M12 10.25v6m0-6c0-1.7-1-3-2-3.7m2 3.7c0-1.7 1-3 2-3.7" />
+                </svg>
+                <span>蝴蝶</span>
+                <span class="effect-switch-indicator" aria-hidden="true"></span>
+              </button>
+              <button class="shot-button effect-switch" type="button" data-effect="fireworks" aria-pressed="false" title="每隔 1～5 秒在上半屏随机燃放烟花">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 20.5V12m-3 4c-.5-3.7-2.5-6-5.8-6.8M15 16c.5-3.7 2.5-6 5.8-6.8M9.5 10.2A9 9 0 0 0 6 5.8m8.5 4.4A9 9 0 0 1 18 5.8M12 7.5V3" />
+                  <path d="M4.4 14.6h.01M19.6 14.6h.01M9 3.8h.01M15 3.8h.01" stroke-width="2.1" />
+                </svg>
+                <span>烟花</span>
+                <span class="effect-switch-indicator" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <span class="control-divider" aria-hidden="true"></span>
+          <button class="pause-button icon-button" id="pause" type="button" aria-label="暂停动效" aria-pressed="false" title="暂停动效">
+            <svg class="pause-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6.75v10.5m6-10.5v10.5" />
+            </svg>
+            <svg class="resume-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6.75 17 12l-8 5.25Z" />
+            </svg>
+          </button>
+          <button class="replay-button icon-button" id="replay" type="button" aria-label="重播上次动效" title="重播上次动效">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5.2 10a7.1 7.1 0 1 1 .72 6.76M5.2 10V5.1m0 4.9h4.9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="icon-button" type="button" id="end-shot" aria-label="退出动效" title="退出动效" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M6 18 18 6" />
+        </svg>
+      </button>
+      <p class="visually-hidden" id="scene-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p class="script-message">请启用 JavaScript 来观看粒子圣诞树。</p></noscript>
+    </main>
+  </body>
+</html>

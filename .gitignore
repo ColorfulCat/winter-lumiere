@@ -1,0 +1,9 @@
+.DS_Store
+.vercel/
+.env
+.env.*
+!.env.example
+
+# 本地创作素材，网站运行时不会读取
+/audio/jingle-bells.m4a
+/assets/art-direction.md
