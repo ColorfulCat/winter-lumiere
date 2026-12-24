@@ -8,6 +8,12 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body,main{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#080e21}
+html[data-projection],html[data-projection] body,html[data-projection] main{background:transparent}
+html[data-projection=black]{background:#000}
+html[data-projection=white]{background:#fff}
+html[data-projection=black] main>canvas{filter:brightness(1.14) saturate(1.1)}
+html[data-projection=white] main>canvas{filter:contrast(1.09) saturate(1.2)}
+html[data-projection=transparent] main>canvas{filter:saturate(1.12)}
 main{position:fixed;inset:0;color:#fffefa;user-select:none;-webkit-user-select:none;touch-action:none;font:14px system-ui,sans-serif}
 canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
 nav{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:calc(env(safe-area-inset-right) + 16px);display:flex;gap:4px;transition:opacity .4s}
@@ -44,9 +50,20 @@ main.gift #effects{display:none}
 @media(max-width:640px),(max-height:500px){#effects{left:calc(6px + env(safe-area-inset-left));top:calc(5px + env(safe-area-inset-top))}#showFx svg{width:17px;height:17px}#fxpanel{top:44px;width:162px;padding:5px 4px}.fxrow,.fxrow:hover,.fxrow:focus-visible{height:clamp(34px,9.3vh,43px);gap:8px}}
 /* 菜单、抽奖面板和局内状态 */
 [hidden]{display:none!important}
-#lottery{color:#ffdfa2;gap:10px;padding:0 10px;position:relative;margin:1px 0 8px;background:#f9d7910c}
-#lottery::after{content:"";position:absolute;bottom:-5px;width:92%;left:4%;height:1px;background:#fae0a830}
-#lottery svg:last-child{margin-left:auto;width:16px}
+#fxpanel .fxrow[aria-haspopup]{height:44px;gap:10px}
+#lottery,#projection{color:#ffdfa2;background:#f9d7910c}
+#lottery{margin:1px 0 2px}
+#projection{margin-bottom:8px}
+#author{margin-top:8px}
+#projection::after,#author::after{content:"";position:absolute;bottom:-5px;width:92%;left:4%;height:1px;background:#fae0a830}
+#author::after{top:-5px;bottom:auto}
+.fxrow[aria-haspopup] svg:last-child{margin-left:auto;width:16px}
+#fxpanel .fxrow[aria-haspopup]:is(:hover,:focus-visible){background:#f9d79120}
+html[data-projection] :is([data-fx=aurora],[data-fx=ripples]){display:none}
+html[data-projection] :is(#showFx,nav button,#collapse)::before{background:#0b192eef;border-color:#ffe8b17a}
+html[data-projection] #effects{transition:opacity .4s}
+html[data-projection] main.idle :is(#effects,nav){opacity:0;pointer-events:none}
+html[data-projection] main.idle>canvas{cursor:none!important;outline-color:transparent}
 #gameBadge,#toast{position:absolute;left:50%;transform:translateX(-50%);max-width:94%;border:1px solid #efc98082;box-shadow:0 6px 26px #03091842,inset 0 1px 9px #cdeeff09;background:linear-gradient(155deg,#182f46ed,#08132cec);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#ffe8ae;opacity:1;white-space:nowrap;font-size:13px;letter-spacing:.04em}
 #gameBadge{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;bottom:calc(16px + env(safe-area-inset-bottom));height:42px;padding:0 16px;border-radius:30px;font-variant-numeric:tabular-nums}
 #gameBadge svg{width:15px}
@@ -100,6 +117,30 @@ main.gift #gameBadge,main.blasting #gameBadge,main.blasting nav,main.blasting #e
 #wishEditor .stepRow{margin-bottom:0}
 #gamePanel #clearWishes{height:32px;width:44px;color:#ffdc92}
 #gamePanel #wishLines{white-space:pre-wrap;display:block;width:100%;margin-top:12px;resize:vertical;min-height:118px;height:min(240px,34vh);line-height:1.8}
+#projectionOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#projectionOptions label{cursor:pointer;position:relative;touch-action:manipulation}
+#gamePanel #projectionOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+#projectionOptions span{display:block;overflow:hidden;text-align:center;border-radius:14px;line-height:37px;border:1px solid #aac8ed4a;background:#92c9ff0a;transition:background-color .16s,border-color .16s}
+#projectionOptions label:hover span{border-color:#efcf8da6}
+#projectionOptions input:focus-visible+span,#repoLink:focus-visible{outline:2px solid #fff5d8;outline-offset:3px}
+#projectionOptions input:checked+span{color:#ffe2a6;border-color:#ffda89;background:#fbc45a1a}
+#projectionOptions span svg{display:none;position:absolute;top:7px;right:7px;width:20px;height:20px;padding:3px;border-radius:50%;color:#342412;background:#ffdc94;stroke-width:3;box-shadow:0 1px 6px #040b1f80}
+#projectionOptions input:checked+span svg{display:block}
+#projectionOptions canvas{height:clamp(62px,13dvh,108px);object-fit:contain;pointer-events:none}
+[value=default]+span canvas{background:radial-gradient(ellipse at 25% 30%,#22adac98,transparent 53%),linear-gradient(155deg,#071635,#34346e 62%,#563e65)}
+[value=black]+span canvas{background:#000}
+[value=white]+span canvas{background:#fff}
+[value=transparent]+span canvas{background:conic-gradient(#788aa1 25%,#a7b7c9 0 50%,#788aa1 0 75%,#a7b7c9 0) 0 0/18px 18px}
+#projectionNote{margin:13px 0 0;min-height:3.2em;line-height:1.6;color:#c6d6e9;font-size:13px;text-wrap:balance}
+#authorInfo{text-align:center}
+#authorInfo p{color:#c6d6e9;line-height:1.65;margin:0 0 18px}
+#authorInfo strong{display:block;color:#fff3d7;font-size:20px;letter-spacing:.03em}
+#repoLink{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:10px 6px;border-radius:13px;border:1px solid #f7ce7859;background:#f9d7910c;color:#ffdfa2;overflow-wrap:anywhere;font-size:13px;line-height:1.6;text-underline-offset:3px}
+#repoLink svg{flex:none;width:16px}
+#repoLink:hover{background:#f9d79120}
+@media(max-width:349px){#repoLink{font-size:12px;padding-inline:4px;gap:4px}}
+@media(max-height:480px) and (min-width:610px){#projectionOptions{grid-template-columns:repeat(4,minmax(0,1fr))}#projectionNote{min-height:1.6em;margin-top:9px}}
+@media(prefers-reduced-motion:reduce){html[data-projection] :is(#effects,nav),#projectionOptions span{transition:none}}
 @media(max-width:349px){#gameBadge{padding:0 11px;gap:3px;letter-spacing:0;font-size:11px!important}#gamePanel .formActions button{padding:0 10px}}
 @media(max-width:550px){#gamePanel{padding:18px}#gameBadge{bottom:calc(11px + env(safe-area-inset-bottom));font-size:12px}#toast{top:calc(57px + env(safe-area-inset-top))}#toast.boom{top:calc(16px + env(safe-area-inset-top))}main:has(#toast.boom:not([hidden])) nav,main:has(#toast.boom:not([hidden])) #effects{visibility:hidden}}
 @media(max-height:580px){#gamePanel{padding:14px 17px}.ornate{display:none}#gameHeading{font-size:20px;margin:2px 0 10px}.stepRow,.choice{margin-bottom:7px}#prizeRow{margin:8px 0 0}.formActions{margin-top:7px}#gamePanel .choice>button:first-child{padding-top:7px;padding-bottom:7px}}
@@ -131,6 +172,7 @@ main.gift #gameBadge,main.blasting #gameBadge,main.blasting nav,main.blasting #e
 <button type="button" id="showFx" aria-controls="fxpanel" aria-expanded="false" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M3 12h18M3 18h13m3-15v6m-3-3h6"/></svg></button>
 <div id="fxpanel" role="group" aria-label="菜单" hidden>
   <button type="button" id="lottery" class="fxrow" aria-haspopup="dialog" aria-controls="gamePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM16 6v2m0 3v2m0 3v2M9 8l1.2 2.7 2.8.3-2.1 2 .6 2.8L9 14.4l-2.5 1.4L7 13l-2-2 2.8-.3Z"/></svg>抽奖模式<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button type="button" id="projection" class="fxrow" aria-haspopup="dialog" aria-controls="gamePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20M4 4v12h16V4M12 16v3m-5 3 5-3 5 3M10 8l4 2-4 2Z"/></svg>投影模式<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <button type="button" class="fxrow" role="switch" aria-checked="true" data-fx="aurora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19c3-8 4.4-12 8.3-9.5S16 14 21.5 4M3 13 6.5 6m4 3.3 2.4-5.6m2.4 7 3.1-7.5M7 19c2-4 3-6 6-4s5 1 8-3"/></svg>极光<span aria-hidden="true"></span></button>
   <button type="button" class="fxrow" role="switch" aria-checked="true" data-fx="snow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9.5 4.7 12 7l2.5-2.3m-5 14.6L12 17l2.5 2.3M4.4 10l3.3-.6L7 6M17 18l-.7-3.4 3.3-.6M7 18l.7-3.4-3.3-.6M17 6l-.7 3.4 3.3.6"/></svg>飘雪<span aria-hidden="true"></span></button>
   <button type="button" class="fxrow" role="switch" aria-checked="true" data-fx="glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15C8 2 14 24 21 9M3 19C9 7 15 26 21 13M13 3v6m-3-3h6"/></svg>流光灯带<span aria-hidden="true"></span></button>
@@ -138,6 +180,7 @@ main.gift #gameBadge,main.blasting #gameBadge,main.blasting nav,main.blasting #e
   <button type="button" class="fxrow" role="switch" aria-checked="true" data-fx="fairy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C3-1 0 6 5 12 1 20 8 21 12 15 16 21 23 20 19 12 24 6 21-1 12 11ZM12 10v7m0-7-2-5m2 5 2-5"/></svg>星蝶<span aria-hidden="true"></span></button>
   <button type="button" class="fxrow" role="switch" aria-checked="true" data-fx="ripples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8C9 6 12 3 12 3s3 3 3 5a3 3 0 0 1-6 0ZM9 13c-9 3 15 3 6 0M6 12C-9 21 33 21 18 12"/></svg>湖面涟漪<span aria-hidden="true"></span></button>
   <button type="button" class="fxrow" role="switch" aria-checked="true" data-fx="fireworks" title="每隔 1～5 秒在树的两侧燃放烟花"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10m-3 7q-1-6-7-7m13 7q1-6 7-7M8 9 5 5m11 4 3-4m-7 1V2m-9 14h.5m17 0h.5M6 20h.5m11 0h.5"/></svg>循环烟花<span aria-hidden="true"></span></button>
+  <button type="button" id="author" class="fxrow" aria-haspopup="dialog" aria-controls="gamePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>作者信息<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 </div>
 </div>
 <nav aria-label="场景控制">
@@ -153,6 +196,20 @@ main.gift #gameBadge,main.blasting #gameBadge,main.blasting nav,main.blasting #e
   <button type="button" id="gameClose" aria-label="关闭面板" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
   <div class="ornate" aria-hidden="true"><svg viewBox="0 0 42 32"><path d="M21 1 23 12 32 16 23 19 21 31 19 19 10 16 19 12Z" fill="currentColor"/><path d="M4 10v6m-3-3h6m31 4v6m-3-3h6M14 8l2 2m10 12 2 2m0-16-2 2M14 24l2-2"/></svg></div>
   <h2 id="gameHeading">抽奖模式</h2>
+  <section id="projectionView" hidden>
+    <div id="projectionOptions" role="radiogroup" aria-label="网页背景" aria-describedby="projectionNote">
+      <label><input type="radio" name="background" value="default" checked><span><canvas width="320" height="210" aria-hidden="true"></canvas>默认背景<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span></label>
+      <label><input type="radio" name="background" value="black"><span><canvas width="320" height="210" aria-hidden="true"></canvas>纯黑背景<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span></label>
+      <label><input type="radio" name="background" value="white"><span><canvas width="320" height="210" aria-hidden="true"></canvas>纯白背景<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span></label>
+      <label><input type="radio" name="background" value="transparent"><span><canvas width="320" height="210" aria-hidden="true"></canvas>透明背景<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span></label>
+    </div>
+    <p id="projectionNote" role="status"></p>
+    <div class="formActions"><button class="primary" id="projectionDone" type="button">完成</button></div>
+  </section>
+  <section id="authorInfo" hidden>
+    <p><strong>ColorfulCat</strong>极光圣诞树 · Winter Lumière</p>
+    <a id="repoLink" href="https://github.com/ColorfulCat/winter-lumiere" target="_blank" rel="noopener noreferrer"><span>github.com/ColorfulCat/winter-lumiere</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
+  </section>
   <form id="gameForm" novalidate autocomplete="off">
     <div class="stepRow">
       <label for="people">参加人数</label>
@@ -200,7 +257,23 @@ main.gift #gameBadge,main.blasting #gameBadge,main.blasting nav,main.blasting #e
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas'), main=document.querySelector('main'), bar=document.querySelector('nav');
-const ctx=canvas.getContext('2d',{alpha:false});
+const ctx=canvas.getContext('2d');
+const projectionKey='winter-stag.projection.1';
+const backgrounds=document.querySelectorAll('#projectionOptions input');
+const theme=document.querySelector('meta[name="theme-color"]');
+let projection=null;
+function setBackground(value){
+  projection=value==='default'?null:value;
+  if(projection)document.documentElement.dataset.projection=projection;
+  else delete document.documentElement.dataset.projection;
+  theme.content=projection==='white'?'#ffffff':projection==='black'?'#000000':'#080e21';
+}
+try{
+  const saved=localStorage.getItem(projectionKey);
+  for(const option of backgrounds)if(option.value===saved){
+    option.checked=true;setBackground(saved);
+  }
+}catch{}
 const {sin,cos,PI,abs,min,max,pow,exp,sqrt,floor,ceil,round}=Math, TAU=PI*2;
 const clamp=(x,a=0,b=1)=>max(a,min(b,x)), lerp=(a,b,t)=>a+(b-a)*t, smooth=x=>(x=clamp(x),x*x*(3-2*x)), ramp=(a,b,x)=>smooth((x-a)/(b-a));
 const fract=n=>n-floor(n);
@@ -234,7 +307,7 @@ const landscape=new Image();
 let w,h,dpr,horizon,unit,mid,portrait,clock=0,intro=0,last=0,angle=0,spin=0,tilt=0,zoom=1;
 let gift=null, selected=null, pendingGlow=0, golden=false, wave=0;
 let base,stars,drag=null,low=false;
-const layer=make(1,1), c=layer.getContext('2d'), world=make(1,1), scene=world.getContext('2d',{alpha:false});
+const layer=make(1,1), c=layer.getContext('2d'), world=make(1,1), scene=world.getContext('2d');
 const skyBand=make(1,1), band=skyBand.getContext('2d');
 const tide=make(1,1), lake=tide.getContext('2d',{alpha:false});
 const starY=89, rootY=585, tipY=124, span=rootY-tipY;
@@ -244,8 +317,9 @@ function resize(){
   w=main.clientWidth;h=main.clientHeight;if(!w||!h)return;
   dpr=min(devicePixelRatio||1,2.5,sqrt(3400000/(w*h)));
   portrait=clamp((.85-w/h)/.42);
-  unit=min(h/740,w/478);
-  mid=h*(.475-.02*portrait);
+  // 投影时按星尖和树脚的实际范围居中，给投影仪的边缘裁切留出余量。
+  unit=projection?min(h/662,w/468):min(h/740,w/478);
+  mid=projection?h*.5+24*unit:h*(.475-.02*portrait);
   horizon=round(mid+186*unit);
   const W=round(w*dpr),H=round(h*dpr);
   if(canvas.width!==W||canvas.height!==H){canvas.width=world.width=W;canvas.height=world.height=H}
@@ -731,7 +805,7 @@ const drawGift = (() => {
     c.restore()
   }
   function prepare(w,h){
-    if(w+'x'+h===backKey||!w||!h)return;
+    if(projection||w+'x'+h===backKey||!w||!h)return;
     backdrop=bakeBackdrop(w,h);backKey=w+'x'+h;c=null;
   }
   function render(ctx,w,h,t,x,y,wish,color,ballRadius,elapsed,number){
@@ -742,7 +816,7 @@ const drawGift = (() => {
     prepare(w,h);
     if(t>1.68&&cardKey!==wish){card=bakeCard(wish,number);cardKey=wish}
     c=ctx;c.save();c.globalAlpha=mist*.88;
-    c.drawImage(backdrop,0,0,w,h);
+    if(!projection)c.drawImage(backdrop,0,0,w,h);
     c.globalAlpha=1;
     const e=ease(t,0,1.24),start=ballRadius,size=mix(start/127,unit,p**1.25);
     const cx=mix(x,w/2,e),cy=mix(y,h/2+14*unit,e);
@@ -1030,12 +1104,20 @@ const makeButterfly=(() => {
 
 // 这些开关独立于重播、换色和祝福卡。恢复偏好时只接受已知的布尔值。
 const defaults={aurora:true,snow:true,glow:true,orbit:true,fairy:true,ripples:true,fireworks:true};
-const effectKey='winter-stag.effects.2',fx={...defaults};
-try{
-  const saved=JSON.parse(localStorage.getItem(effectKey));
-  for(const key of Object.keys(fx))if(typeof saved?.[key]==='boolean')fx[key]=saved[key];
-}catch{}
-const intensity=Object.fromEntries(Object.keys(fx).map(key=>[key,Number(fx[key])]));
+const effectKey='winter-stag.effects.2',projectionEffectsKey='winter-stag.projection-effects.1';
+function readEffects(key,initial){
+  const settings={...initial};
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    for(const id in settings)if(typeof saved?.[id]==='boolean')settings[id]=saved[id];
+  }catch{}
+  return settings;
+}
+// 投影时先留出干净的底色。飘雪和循环烟花可再开启，不影响原场景偏好。
+const landscapeFx=readEffects(effectKey,defaults);
+const projectionFx=readEffects(projectionEffectsKey,{...landscapeFx,snow:false,fireworks:false});
+let fx;
+const intensity={};
 let flight=0;
 function showPanel(visible){
   $('fxpanel').hidden=!visible;
@@ -1052,14 +1134,23 @@ document.addEventListener('focusin',e=>{if(!$('effects').contains(e.target))show
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('fxpanel').hidden){showPanel(false);$('showFx').focus()}
 });
-for(const b of document.querySelectorAll('[data-fx]')){
+const switches=document.querySelectorAll('[data-fx]');
+function syncEffects(){
+  fx=projection?projectionFx:landscapeFx;
+  for(const b of switches){
+    const id=b.dataset.fx;
+    b.setAttribute('aria-checked',fx[id]);
+    intensity[id]=Number(fx[id]);
+  }
+}
+syncEffects();
+for(const b of switches){
   const id=b.dataset.fx;
-  b.setAttribute('aria-checked',fx[id]);
   b.onclick=()=>{
     fx[id]=!fx[id];b.setAttribute('aria-checked',fx[id]);
     if(fx.fairy&&id==='fairy')flight=0;
     if(id==='fireworks')fireworks.setLoop(fx.fireworks);
-    try{localStorage.setItem(effectKey,JSON.stringify(fx))}catch{}
+    try{localStorage.setItem(projection?projectionEffectsKey:effectKey,JSON.stringify(fx))}catch{}
   };
 }
 function effectTick(dt){
@@ -1232,11 +1323,15 @@ const powderSprites=Array.from({length:12},(_,i)=>make(72,72,g=>{
     disc(g,x,y,l,radial(g,x,y,l,[[0,'#ffffffef'],[.52,'#f4faffce'],[1,'#def4ff00']]));
   }
 }));
+const blueSnow=powderSprites.map(sprite=>make(72,72,g=>{
+  g.drawImage(sprite,0,0);g.globalCompositeOperation='source-in';
+  g.fillStyle='#4584ad';g.fillRect(0,0,72,72);
+}));
 const snowRandom=seeded(32173),field=[];
 function newFlake(p,initial){
   const R=snowRandom,z=R()**1.45,blur=z>.89;
   p.x=R();p.y=initial?R():0;p.z=z;
-  p.sprite=powderSprites[(blur?8:0)+floor(R()*(blur?4:8))];
+  p.sprite=(blur?8:0)+floor(R()*(blur?4:8));
   p.near=z>.57;p.phase=R()*TAU;p.spin=(R()-.5)*(blur?.46:1.72);
   p.radius=(.89+z*2.2+z*z*1.9)*(.63+R()*.72)*(blur?1.85:1);
   p.brightness=(.58+.4*R())*(blur?.39:.54+.55*z);
@@ -1247,7 +1342,7 @@ function newFlake(p,initial){
 }
 function advanceSnow(dt){
   if(intensity.snow<=0||!w||!h)return;
-  const count=round(clamp(sqrt(w*h)*.57,205,740));
+  const count=round(clamp(sqrt(w*h)*.57,205,740)*(projection?.57:1));
   const t=clock,s=clamp(unit,.73,1.58);
   const breeze=4+8*sin(.31*t)+5*cos(.78*t+1.7);
   for(let i=0;i<count;i++){
@@ -1267,6 +1362,7 @@ function advanceSnow(dt){
 function snowfall(g,t,near){
   const power=smooth(intensity.snow);if(power<.001)return;
   const s=clamp(unit,.76,1.47);
+  const sprites=projection==='white'?blueSnow:powderSprites;
   g.save();
   for(const p of field){
     if(p.near!==near)continue;
@@ -1278,10 +1374,10 @@ function snowfall(g,t,near){
     const center=abs(x-w*.5)-unit*176*clamp((y-mid+245*unit)/(473*unit));
     const lift=near?.43+.57*ramp(-24,46,center):1;
     g.globalAlpha=power*edge*lift*p.brightness*(.87+.13*sin(phase));
-    if(r<1.75)stamp(g,p.sprite,x,y,r,1.08*r);
+    if(r<1.75)stamp(g,sprites[p.sprite],x,y,r,1.08*r);
     else{
       g.save();g.translate(x,y);g.rotate(p.phase+t*p.spin+.25*sin(phase));
-      stamp(g,p.sprite,0,0,r,r*(.81+.15*cos(phase*1.6)));g.restore();
+      stamp(g,sprites[p.sprite],0,0,r,r*(.81+.15*cos(phase*1.6)));g.restore();
     }
   }
   g.restore();
@@ -1873,7 +1969,7 @@ function ornaments(t,progress,bound){
       stamp(c,glint,x+(-.44+shift)*r,y-.59*r,r*(o===selected?1.95:1.37));
       stamp(c,cream,x+r*.55,y+r*.68,r*.67);
     }
-    if(!selected&&!drag&&!wishesDrawn&&o===beacon&&intro>5.8){
+    if(!projection&&!selected&&!drag&&!wishesDrawn&&o===beacon&&intro>5.8){
       const phase=fract((intro-5.8)/5.8)*5.8;
       if(phase<1.32){
         c.globalAlpha=.68*(1-phase/1.32);
@@ -2090,6 +2186,7 @@ const fireworks=(()=>{
     ['255,202,117','134,213,255','156,255,224','255,162,131','227,238,255'],
     ['255,170,55','255,212,129','255,238,209','255,155,105','159,211,255']
   ];
+  const inkColors=['204,91,14','16,111,183','0,135,119','203,48,79','112,65,187'];
   // 发射时间、飞行时长、起点、目标、爆心高度、半径和色号。
   const score=[
     [0,   .86,.08,.22,.32,.259,0],[.07, .90,.92,.78,.30,.253,1],
@@ -2240,7 +2337,7 @@ const fireworks=(()=>{
     // 爆开前后的几十毫秒内星火密集叠加，按扩散半径逐渐恢复亮度。
     const opening = .21 + .79 * ramp(.05, .29, age);
     const lamp = lampFor(color);
-    drawWaterlight(shell, age, width, height, originX, radius, size, lamp, tint);
+    if(!projection)drawWaterlight(shell, age, width, height, originX, radius, size, lamp, tint);
     drawBloom(originX, originY, radius * (0.43 + 0.36 * (1 - flash)), color, flash * 0.72);
     drawBloom(originX, originY, radius * 0.17, white, flash * 0.61);
     drawBloom(originX, originY, size * 13, candlelight, flash);
@@ -2306,7 +2403,7 @@ const fireworks=(()=>{
   function launch(x,y,radius,kind,options={}){
     const manual=kind==='tap',interactive=kind!=='show';
     const heightFraction=1-y;
-    const colors=palettes[golden?1:0];
+    const colors=projection==='white'?inkColors:palettes[golden?1:0];
     const tint=colors[options.tone??floor(Math.random()*colors.length)];
     const time=options.time??clock;
     const count=interactive?128:radius>.23?166:132;
@@ -2365,13 +2462,14 @@ const fireworks=(()=>{
     if(!shells.length)return;
     const scale=pixelScale();
     context.save();
-    context.globalCompositeOperation='lighter';
+    context.globalCompositeOperation=projection==='white'?'source-over':'lighter';
     for(let i=shells.length-1;i>=0;i--){
       const shell=shells[i],age=t-shell.burst;
       if(age>2.93){shells.splice(i,1);continue}
       if(shell.manual!==front)continue;
-      if(age<.18)drawRocket(shell,t,w,h,scale,shell.tint,candlelight);
-      if(age>=0)drawExplosion(shell,t,w,h,scale,shell.tint,candlelight);
+      const core=projection==='white'?shell.tint:candlelight;
+      if(age<.18)drawRocket(shell,t,w,h,scale,shell.tint,core);
+      if(age>=0)drawExplosion(shell,t,w,h,scale,shell.tint,core);
     }
     context.restore();
   }
@@ -2502,7 +2600,8 @@ const drawBlast=(()=>{
     if(!orb)bake();
     const age=t-.87,dim=min(w,h),D=Math.hypot(w,h)/2;
     g.save();g.globalAlpha=.71*ramp(0,.18,t)*ramp(reduce?2.9:2.19,.15,age);
-    g.fillStyle='#050b20';g.fillRect(0,0,w,h);g.translate(w*.5,h*.53);
+    if(!projection){g.fillStyle='#050b20';g.fillRect(0,0,w,h)}
+    g.translate(w*.5,h*.53);
     if(age<0||reduce){
       const scale=reduce?1:1-pow(1-ramp(0,.29,t),2)+.083*sin(t*9)+.24*ramp(.73,.87,t);
       const size=dim*.00196*scale;
@@ -2581,21 +2680,66 @@ function refreshForm(message=''){
   if(!valid)note='请输入 1 至 999999 之间的整数。';
   $('gameNote').textContent=message||note;
 }
-function showSettings(){
+const projectionNotes={
+  default:'切换到其他背景后，圣诞树会放大居中，工具栏会在静置 3 秒后隐藏。',
+  black:'适合暗室投影。树枝和灯光已提亮。移动鼠标或轻触屏幕可唤回工具栏。',
+  white:'加深枝叶与彩球的颜色，适合亮色幕布。移动鼠标或轻触屏幕可唤回工具栏。',
+  transparent:'适合在 OBS 浏览器源中叠加画面。直接用浏览器打开时，背景可能显示为白色。'
+};
+// 直接缩绘树的独立图层，预览不依赖外部图片，也不打断亮灯动画。
+function previewBackgrounds(){
+  const elapsed=intro;
+  if(intro<4.9){intro=4.9;tree(clock);intro=elapsed}
+  for(const option of backgrounds){
+    const tile=option.parentElement.querySelector('canvas');
+    const W=tile.width=tile.clientWidth*2,H=tile.height=tile.clientHeight*2;
+    const g=tile.getContext('2d'),normal=option.value==='default';
+    if(normal){
+      const R=seeded(321);
+      g.fillStyle='#fbf8dc';
+      for(let i=0;i<72;i++)g.fillRect(R()*W,R()*H*.7,1.8,1.8);
+      const L=max(W,H*2);
+      g.drawImage(mountains,(W-L)/2,H*.77-L*.20,L,L*.20);
+      g.fillStyle=vert(g,H*.77,H,[[0,'#1f3857'],[1,'#070e24']]);g.fillRect(0,H*.77,W,H*.24);
+    }
+    const s=min(W/470,H/(normal?740:662));
+    g.imageSmoothingQuality='high';
+    g.drawImage(layer,W/2-300*s,H/2-(normal?370:328)*s,600*s,740*s);
+  }
+}
+$('projectionOptions').onchange=e=>{
+  const value=e.target.value;
+  setBackground(value);
+  $('projectionNote').textContent=projectionNotes[value];
+  syncEffects();fireworks.reset();
+  resize();last=0;lastAurora=-1;
+  try{localStorage.setItem(projectionKey,value)}catch{}
+};
+function showSettings(view='gameForm'){
   if(gift||blast||panel.open)return;
   showPanel(false);$('toast').hidden=true;noticeUntil=0;
   selected=null;drag=null;spin=0;
-  mode=game?.mode||mode;
-  people.value=game?.n??peopleLast;titleInput.value=game?.title||titleLast;
-  $('gameForm').hidden=false;$('wishEditor').hidden=true;
-  $('gameHeading').textContent='抽奖模式';
-  refreshForm();panel.showModal();panel.scrollTop=0;
+  for(const id of ['gameForm','wishEditor','projectionView','authorInfo'])$(id).hidden=id!==view;
+  if(view==='gameForm'){
+    mode=game?.mode||mode;
+    people.value=game?.n??peopleLast;titleInput.value=game?.title||titleLast;
+    $('gameHeading').textContent='抽奖模式';
+    refreshForm();
+  }else if(view==='projectionView'){
+    $('gameHeading').textContent='投影模式';
+    $('projectionNote').textContent=projectionNotes[projection||'default'];
+    for(const option of backgrounds)option.checked=option.value===(projection||'default');
+  }else $('gameHeading').textContent='作者信息';
+  panel.showModal();panel.scrollTop=0;
+  if(view==='projectionView')previewBackgrounds();
 }
 function hideSettings(){
   panel.close();canvas.focus({preventScroll:true});awaken();
 }
-$('lottery').onclick=$('gameBadge').onclick=showSettings;
-$('gameClose').onclick=hideSettings;
+$('lottery').onclick=$('gameBadge').onclick=()=>showSettings();
+$('projection').onclick=()=>showSettings('projectionView');
+$('author').onclick=()=>showSettings('authorInfo');
+$('gameClose').onclick=$('projectionDone').onclick=hideSettings;
 panel.addEventListener('click',e=>{
   if(e.target!==panel)return;
   const r=panel.getBoundingClientRect();
@@ -3052,10 +3196,19 @@ function clickAt(x,y,touch){
 }
 let quiet=0;
 function awaken(){
-  if(bar.classList.contains('quiet'))bar.classList.remove('quiet');quiet=clock+3;
+  bar.classList.remove('quiet');main.classList.remove('idle');quiet=clock+3;
 }
+// 观赏时隐藏角落的控件，鼠标、触摸和键盘都能唤回。
+for(const event of ['pointermove','pointerdown','keydown','focusin']){
+  main.addEventListener(event,()=>{if(projection)awaken()});
+}
+// 画布交互由指针事件处理，避免触屏唤醒后浏览器又点击刚出现的按钮。
+canvas.addEventListener('touchstart',e=>{
+  if(projection&&e.cancelable)e.preventDefault();
+},{passive:false});
 canvas.addEventListener('pointerdown',e=>{
   if(blast||panel.open||drag||!e.isPrimary||e.button!==0)return;
+  if(main.classList.contains('idle')&&e.clientY<80)return;
   canvas.setPointerCapture(e.pointerId);
   drag={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,t:e.timeStamp,id:e.pointerId,moving:false};
   spin=0;awaken();
@@ -3150,7 +3303,10 @@ function tick(dt){
     }
     if(pendingGlow&&clock>=pendingGlow)sparkTheme();
 
-    if(clock>quiet&&!bar.classList.contains('quiet'))bar.classList.add('quiet');
+    if(clock>quiet&&!bar.classList.contains('quiet')){
+      bar.classList.add('quiet');
+      if(projection&&!panel.open&&$('fxpanel').hidden&&!main.querySelector('button:focus-visible'))main.classList.add('idle');
+    }
   }
   zoom=.924+.076*ramp(.45,8,intro);
 }
@@ -3159,21 +3315,28 @@ function draw(){
   const {s,y}=frame(), t=clock,gt=gift?.t||0;
   if(gt<1.4||!last){
     scene.setTransform(dpr,0,0,dpr,0,0);
-    sky(t);water(scene,t);fireworks.draw(t,false);snowfall(scene,t,false);
-    tree(t);treeReflection(scene,t,s,y);ripples(t,s,y);waterGreeting(scene,t,s,y);
+    if(projection)scene.clearRect(0,0,w+1,h+1);
+    else{sky(t);water(scene,t)}
+    fireworks.draw(t,false);snowfall(scene,t,false);
+    tree(t);
+    if(!projection){treeReflection(scene,t,s,y);ripples(t,s,y);waterGreeting(scene,t,s,y)}
     scene.drawImage(layer,w*.5-300*s,y,600*s,740*s);
     fireworks.draw(t,true);snowfall(scene,t,true);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  // 场景在透明底上合成，最后才铺纯色，以免叠加发光在白底上消失。
+  if(projection==='transparent')ctx.clearRect(0,0,w+1,h+1);
+  else if(projection){ctx.fillStyle=projection;ctx.fillRect(0,0,w+1,h+1)}
   if(gift){
     const x=w*.5+s*gift.ball.x,Y=y+s*gift.ball.y,p=ramp(0,1.4,gt),z=1+1.18*p;
     const X=clamp(w/2-z*lerp(w/2,x,p),w*(1-z),0),top=clamp(h/2-z*lerp(h/2,Y,p),h*(1-z),0);
     const fade=ramp(.54,1.27,gt);
-    ctx.fillStyle='#05112a';ctx.fillRect(0,0,w,h);
-    ctx.globalAlpha=1-fade*.8;
+    if(!projection){ctx.fillStyle='#05112a';ctx.fillRect(0,0,w,h)}
+    ctx.globalAlpha=1-fade*(projection?1:.8);
     if(fade>.01){
       const W=max(96,round(w/(1+fade*4))),H=max(64,round(h/(1+fade*4)));
       if(blur.width!==W||blur.height!==H){blur.width=W;blur.height=H}
+      if(projection)blurCtx.clearRect(0,0,W,H);
       blurCtx.drawImage(world,0,0,W,H);ctx.drawImage(blur,X,top,w*z,h*z);
     }else ctx.drawImage(world,X,top,w*z,h*z);
     ctx.globalAlpha=1;
@@ -3203,7 +3366,10 @@ function prepareGift(){
 let refresh;
 window.addEventListener('resize',()=>{
   resize();last=0;lastAurora=-1;
-  clearTimeout(refresh);refresh=setTimeout(prepareGift,220);
+  clearTimeout(refresh);refresh=setTimeout(()=>{
+    prepareGift();
+    if(panel.open&&!$('projectionView').hidden)previewBackgrounds();
+  },220);
 });
 prepareGift();
 resize();awaken();requestAnimationFrame(animate);
